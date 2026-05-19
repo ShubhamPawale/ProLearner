@@ -3,25 +3,93 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pl-night: #050a12;
+  --pl-foreground: #f1f5f9;
+  --pl-muted: #94a3b8;
+  --pl-accent: #38bdf8;
+  --pl-accent-dim: #0ea5e9;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-pl-night text-slate-100 antialiased;
+}
+
+::selection {
+  @apply bg-sky-500/30 text-white;
+}
+
+@layer components {
+  .glass-panel {
+    @apply rounded-2xl border border-white/10 bg-slate-900/40 shadow-card backdrop-blur-xl;
+  }
+
+  .glass-panel-hover {
+    @apply transition-all duration-300 ease-smooth hover:-translate-y-1 hover:border-sky-400/25 hover:bg-slate-800/45 hover:shadow-glow-sm;
+  }
+
+  .glass-nav {
+    @apply border-b border-white/10 bg-slate-950/70 shadow-lg shadow-black/20 backdrop-blur-xl;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/25 transition duration-300 ease-smooth hover:from-sky-400 hover:to-cyan-400 hover:shadow-sky-400/35 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-medium text-slate-100 shadow-sm transition duration-300 ease-smooth hover:border-sky-400/30 hover:bg-white/10 hover:shadow-glow-sm;
+  }
+
+  .input-pro {
+    @apply mt-1.5 w-full rounded-xl border border-white/10 bg-slate-950/50 px-3.5 py-2.5 text-sm text-slate-100 shadow-inner shadow-black/20 outline-none transition duration-200 placeholder:text-slate-500 focus:border-sky-500/50 focus:ring-2 focus:ring-sky-500/20;
+  }
+
+  .link-breadcrumb {
+    @apply text-xs font-medium uppercase tracking-wider text-slate-500 transition hover:text-sky-300/90;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .bg-app-radials {
+    background-image: radial-gradient(
+        ellipse 100% 80% at 50% -35%,
+        rgba(56, 189, 248, 0.14),
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse 70% 50% at 100% 0%,
+        rgba(99, 102, 241, 0.1),
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse 60% 40% at 0% 20%,
+        rgba(14, 165, 233, 0.06),
+        transparent 45%
+      );
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .certificate-print,
+  .certificate-print * {
+    visibility: visible !important;
+  }
+  .certificate-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100%;
   }
 }

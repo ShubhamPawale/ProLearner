@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  password       String
+  name           String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  progress       VideoProgress[]
+  enrollments    Enrollment[]
+  refreshTokens  RefreshToken[]
+  quizAttempts   QuizAttempt[]
+
+  @@map("users")
+}
+
+model Subject {
+  id          String       @id @default(cuid())
+  title       String
+  slug        String       @unique
+  description String?      @db.Text
+  order       Int          @default(0)
+  sections       Section[]
+  enrollments    Enrollment[]
+  quizQuestions  QuizQuestion[]
+  quizAttempts   QuizAttempt[]
+
+  @@map("subjects")
+}
+
+model Section {
+  id        String  @id @default(cuid())
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  title     String
+  order     Int     @default(0)
+  videos    Video[]
+
+  @@index([subjectId])
+  @@map("sections")
+}
+
+model Video {
+  id        String          @id @default(cuid())
+  sectionId String
+  section   Section         @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  title     String
+  youtubeId String
+  order     Int             @default(0)
+  progress  VideoProgress[]
+
+  @@index([sectionId])
+  @@map("videos")
+}
+
+model VideoProgress {
+  id                  String   @id @default(cuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  videoId             String
+  video               Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  completed           Boolean  @default(false)
+  lastPositionSeconds Int      @default(0) @map("last_position_seconds")
+  updatedAt           DateTime @updatedAt
+
+  @@unique([userId, videoId])
+  @@index([userId])
+  @@map("video_progress")
+}
+
+model Enrollment {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId  String
+  subject    Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  enrolledAt DateTime @default(now())
+
+  @@unique([userId, subjectId])
+  @@index([userId])
+  @@index([subjectId])
+  @@map("enrollments")
+}
+
+model QuizQuestion {
+  id           String  @id @default(cuid())
+  subjectId    String
+  subject      Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  question     String  @db.Text
+  options      Json
+  correctIndex Int
+  order        Int     @default(0)
+
+  @@index([subjectId])
+  @@map("quiz_questions")
+}
+
+model QuizAttempt {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId    String
+  subject      Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  correctCount Int
+  totalCount   Int
+  scorePercent Int
+  remark       String   @db.VarChar(500)
+  submittedAt  DateTime @default(now())
+
+  @@unique([userId, subjectId])
+  @@index([userId])
+  @@index([subjectId])
+  @@map("quiz_attempts")
+}
+
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @db.VarChar(64)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@map("refresh_tokens")
+}
